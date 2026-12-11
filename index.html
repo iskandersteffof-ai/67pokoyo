@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaSpace — Простой современный сайт</title>
+  <link rel="stylesheet" href="./css/index.css" />
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="logo">NovaSpace</a>
+      <nav class="nav-links">
+        <a href="#features">Возможности</a>
+        <a href="#tools">Интерактив</a>
+        <button id="themeToggle" class="btn-ghost" type="button">☀️ Светлая</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge">Модульная структура проекта</span>
+      <h1>Быстрый и аккуратный сайт без лишних зависимостей</h1>
+      <p>
+        HTML, CSS и JavaScript разделены по отдельным файлам и папкам.
+        Открывается мгновенно в любом браузере и легко редактируется.
+      </p>
+      <div class="hero-actions">
+        <a href="#tools" class="btn btn-primary">Попробовать виджеты</a>
+        <a href="#features" class="btn btn-ghost">Что внутри</a>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2 class="section-title">Основные разделы</h2>
+      <p class="section-sub">Минималистичная структура, готовая к расширению.</p>
+      <div class="grid">
+        <article class="card">
+          <span class="card-icon">⚡</span>
+          <h3>Мгновенная загрузка</h3>
+          <p>Никаких сборок и внешних библиотек — только чистый код и плавные анимации.</p>
+        </article>
+        <article class="card">
+          <span class="card-icon">🎨</span>
+          <h3>Светлая и тёмная тема</h3>
+          <p>Переключатель темы в шапке сохраняет выбранный стиль прямо в браузере.</p>
+        </article>
+        <article class="card">
+          <span class="card-icon">📱</span>
+          <h3>Адаптивная сетка</h3>
+          <p>Карточки и формы аккуратно подстраиваются под экран компьютера и телефона.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="tools">
+      <h2 class="section-title">Интерактивные блоки</h2>
+      <p class="section-sub">Список задач и форма обратной связи работают локально на JavaScript.</p>
+
+      <div class="interactive-box">
+        <div class="panel">
+          <h3>Быстрые заметки</h3>
+          <div class="todo-input-row">
+            <input id="todoInput" type="text" placeholder="Добавить задачу..." />
+            <button id="addTodoBtn" class="btn-primary" type="button">Добавить</button>
+          </div>
+          <ul id="todoList" class="todo-list"></ul>
+        </div>
+
+        <div class="panel">
+          <h3>Написать сообщение</h3>
+          <form id="contactForm">
+            <div class="form-group">
+              <label for="name">Имя</label>
+              <input id="name" type="text" required placeholder="Ваше имя" />
+            </div>
+            <div class="form-group">
+              <label for="message">Сообщение</label>
+              <textarea id="message" rows="3" required placeholder="Текст сообщения..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary">Отправить</button>
+            <div id="formStatus" class="status-msg"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© <span id="year"></span> NovaSpace — Сделано на чистых HTML, CSS и JS</p>
+    </div>
+  </footer>
+
+  <script src="./js/index.js"></script>
+</body>
+</html>
