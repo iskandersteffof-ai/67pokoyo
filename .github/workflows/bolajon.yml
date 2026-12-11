@@ -1,4 +1,4 @@
-\name: CI/CD Static Site
+name: CI/CD Static Site
 
 on:
   push:
