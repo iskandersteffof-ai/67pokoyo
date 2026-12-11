@@ -1,0 +1,41 @@
+name: CI/CD Static Site
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+jobs:
+  ci:
+    name: Validate & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check required files and JS syntax
+        run: |
+          test -f index.html || { echo "index.html not found"; exit 1; }
+          find . -name "*.js" -not -path "./.git/*" -print0 | xargs -0 -r -n1 node --check
+      - name: Verify local asset links in index.html
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const html = fs.readFileSync("index.html", "utf8");
+            const matches = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]);
+            for (const ref of matches) {
+              if (/^(https?:|#|mailto:|tel:|data:)/.test(ref)) continue;
+              const clean = ref.split("?")[0].split("#")[0];
+              if (!clean) continue;
+              const target = path.resolve(clean);
