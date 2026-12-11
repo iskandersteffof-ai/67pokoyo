@@ -1,17 +1,21 @@
-name: CI/CD Static Site
+\name: CI/CD Static Site
+
 on:
   push:
     branches: ["main", "master"]
   pull_request:
     branches: ["main", "master"]
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
   group: "pages"
   cancel-in-progress: false
+
 jobs:
   ci:
     name: Validate & Build
@@ -19,23 +23,42 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+
       - name: Check required files and JS syntax
         run: |
           test -f index.html || { echo "index.html not found"; exit 1; }
           find . -name "*.js" -not -path "./.git/*" -print0 | xargs -0 -r -n1 node --check
+
       - name: Verify local asset links in index.html
         run: |
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
-            const html = fs.readFileSync("index.html", "utf8");
-            const matches = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]);
-            for (const ref of matches) {
-              if (/^(https?:|#|mailto:|tel:|data:)/.test(ref)) continue;
-              const clean = ref.split("?")[0].split("#")[0];
-              if (!clean) continue;
-              const target = path.resolve(clean);
+          node -e 'const fs=require("fs"),p=require("path"),h=fs.readFileSync("index.html","utf8");for(const[,r]of h.matchAll(/(?:src|href)="([^"]+)"/g)){if(/^(https?:|#|mailto:|tel:|data:)/.test(r))continue;const c=r.split(/[?#]/)[0];if(c&&!fs.existsSync(p.resolve(c))){console.error("Missing referenced asset:",r);process.exit(1)}}console.log("All local asset references verified.")'
+
+      - name: Prepare static bundle
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir -p _site
+          rsync -av --exclude=".git" --exclude=".github" --exclude="_site" ./ _site/
+
+      - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+  cd:
+    name: Deploy to GitHub Pages
+    needs: ci
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
